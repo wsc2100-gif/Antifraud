@@ -7,8 +7,26 @@ import os
 
 # CONFIGURATION
 PORT = 8000
-# The API Key is stored here, server-side. It is NOT sent to the browser.
-API_KEY = "AIzaSyDg3az32B3uvinRfGtphfU6Dzq9cMk4OVM" 
+
+# Load API Key from .env
+def load_env():
+    env = {}
+    try:
+        with open('.env', 'r') as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith('#'):
+                    key, value = line.split('=', 1)
+                    env[key.strip()] = value.strip()
+    except Exception:
+        pass
+    return env
+
+env_vars = load_env()
+API_KEY = os.environ.get("GEMINI_API_KEY") or env_vars.get("GEMINI_API_KEY")
+
+if not API_KEY:
+    print("WARNING: GEMINI_API_KEY not found in environment or .env file.")
 
 class TruthGuardHandler(http.server.SimpleHTTPRequestHandler):
     def do_POST(self):
